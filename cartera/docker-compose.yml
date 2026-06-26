@@ -1,0 +1,56 @@
+services:
+
+  # ===== BASE DE DATOS =====
+  mysql:
+    image: mysql:8.0
+    container_name: cartera_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}
+      MYSQL_DATABASE: ${DB_NAME:-wallet_db}
+      MYSQL_USER: ${DB_USER:-cartera_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-root}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cartera_network
+
+  # ===== APLICACIÓN =====
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cartera_app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy  # espera que MySQL esté listo
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-wallet_db}
+      DB_USER: ${DB_USER:-cartera_user}
+      DB_PASSWORD: ${DB_PASSWORD:-root}
+      MAILGUN_API_KEY: ${MAILGUN_API_KEY}
+      MAILGUN_DOMAIN: ${MAILGUN_DOMAIN}
+      MAILGUN_FROM_EMAIL: ${MAILGUN_FROM_EMAIL}
+      SERVER_PORT: 8080
+    networks:
+      - cartera_network
+
+volumes:
+  mysql_data:
+    driver: local
+
+networks:
+  cartera_network:
+    driver: bridge
