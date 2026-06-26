@@ -1,3 +1,67 @@
 spring:
   application:
-    name: cartera
+    name: wallet-api
+
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:wallet_db}?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQL8Dialect
+
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:tucorreo@gmail.com}
+    password: ${MAIL_PASSWORD:tu-app-password}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+  api-docs:
+    path: /v3/api-docs
+
+mailgun:
+  base-url: ${MAILGUN_BASE_URL:https://api.mailgun.net/v3}
+  api-key: ${MAILGUN_API_KEY:key-xxxxxxxxxx}
+  domain: ${MAILGUN_DOMAIN:sandbox.mailgun.org}
+  from: ${MAILGUN_FROM_EMAIL:noreply@sandbox.mailgun.org}
+
+feign:
+  client:
+    config:
+      mailgun-client:
+        connect-timeout: 5000
+        read-timeout: 10000
+
+logging:
+  level:
+    com.banco.cartera: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
