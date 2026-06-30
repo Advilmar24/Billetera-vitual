@@ -106,4 +106,12 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(ApiResponse.error("99", "Error interno del servidor"));
     }
+
+    @ExceptionHandler(RecargaMuyFrecuenteException.class)
+    public ResponseEntity<ApiResponse<Void>> handleRecargaMuyFrecuente(RecargaMuyFrecuenteException ex) {
+
+        log.warn("Recarga rechazada por rate limiting: {}", ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(ApiResponse.error("05", ex.getMessage()));
+    }
 }

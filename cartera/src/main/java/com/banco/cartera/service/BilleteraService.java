@@ -10,6 +10,7 @@ import com.banco.cartera.entity.Billetera;
 import com.banco.cartera.entity.Cliente;
 import com.banco.cartera.entity.EstadoTransaccion;
 import com.banco.cartera.entity.TransaccionPendiente;
+import com.banco.cartera.exception.RecargaMuyFrecuenteException;
 import com.banco.cartera.exception.SaldoInsuficienteException;
 import com.banco.cartera.exception.TokenInvalidoException;
 import com.banco.cartera.exception.TransaccionExpiradaException;
@@ -22,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Random;
 import java.util.UUID;
@@ -44,10 +46,20 @@ public class BilleteraService {
                 .buscarPorDocumentoYCelular(request.documento(), request.celular());
 
         Billetera billetera = billeteraRepository
-                .findByCliente(cliente)
+                .findByClienteWithLock(cliente)
                 .orElseThrow();
 
+        if (billetera.getUltimaRecarga() != null) {
+            LocalDateTime proximaRecargaPermitida = billetera.getUltimaRecarga().plusMinutes(5);
+
+            if (LocalDateTime.now().isBefore(proximaRecargaPermitida)) {
+                long segundosRestantes = Duration.between(LocalDateTime.now(), proximaRecargaPermitida).getSeconds();
+
+                throw new RecargaMuyFrecuenteException(segundosRestantes);
+            }
+        }
         billetera.setSaldo(billetera.getSaldo().add(request.valor()));
+        billetera.setUltimaRecarga(LocalDateTime.now());
         billeteraRepository.save(billetera);
 
         log.info("Recarga exitosa. Nuevo saldo: {}", billetera.getSaldo());

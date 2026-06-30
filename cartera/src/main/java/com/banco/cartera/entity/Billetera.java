@@ -3,6 +3,7 @@ package com.banco.cartera.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "billeteras")
@@ -23,4 +24,7 @@ public class Billetera {
 
     @Column(nullable = false, precision = 15, scale = 2)
     private BigDecimal saldo = BigDecimal.ZERO;
+
+    @Column(name = "ultima_recarga")
+    private LocalDateTime ultimaRecarga;
 }

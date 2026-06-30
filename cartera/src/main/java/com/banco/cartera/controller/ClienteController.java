@@ -1,0 +1,36 @@
+package com.banco.cartera.controller;
+
+import com.banco.cartera.dto.request.RegistrarClienteRequest;
+import com.banco.cartera.dto.response.ApiResponse;
+import com.banco.cartera.dto.response.ClienteResponse;
+import com.banco.cartera.service.ClienteService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@Slf4j
+@RestController
+@RequestMapping("/api/clientes")
+@RequiredArgsConstructor
+@Tag(name = "Clientes", description = "Gestión de clientes")
+public class ClienteController {
+
+    private final ClienteService clienteService;
+
+    @PostMapping("/registrar")
+    @Operation(summary = "Registrar nuevo cliente", description = "Registra un cliente y crea su billetera con saldo cero")
+    public ResponseEntity<ApiResponse<ClienteResponse>> registrar(
+            @Valid @RequestBody RegistrarClienteRequest request) {
+
+        log.info("POST /api/clientes/registrar - documento: {}", request.documento());
+        ClienteResponse response = clienteService.registrar(request);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(ApiResponse.ok(response));
+    }
+}
