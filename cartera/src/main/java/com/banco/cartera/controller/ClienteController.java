@@ -13,6 +13,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * Controlador REST encargado de gestionar las operaciones relacionadas con los clientes.
+ * Proporciona endpoints para el registro y gestión de usuarios dentro de la plataforma de cartera virtual.
+ * 
+ * <p>Esta clase utiliza Lombok para la inyección de dependencias por constructor y SLF4J para el registro de logs.</p>
+ */
 @Slf4j
 @RestController
 @RequestMapping("/api/clientes")
@@ -22,6 +28,12 @@ public class ClienteController {
 
     private final ClienteService clienteService;
 
+    /**
+     * Registra un nuevo cliente en el sistema y crea de forma automática una billetera virtual asociada con saldo inicial de cero.
+     *
+     * @param request Datos de registro del cliente (documento, nombres, email, celular) validados.
+     * @return Respuesta con el objeto {@link ClienteResponse} envuelto en un {@link ApiResponse} y estado HTTP 201 (CREATED).
+     */
     @PostMapping("/registrar")
     @Operation(summary = "Registrar nuevo cliente", description = "Registra un cliente y crea su billetera con saldo cero")
     public ResponseEntity<ApiResponse<ClienteResponse>> registrar(

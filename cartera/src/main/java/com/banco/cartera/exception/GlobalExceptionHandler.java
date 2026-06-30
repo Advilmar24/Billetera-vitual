@@ -10,6 +10,21 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.stream.Collectors;
 
+/**
+ * Controlador de asesoramiento global (Global Controller Advice) para la gestión centralizada de excepciones.
+ * Captura las excepciones de validación de Spring y las excepciones de dominio personalizadas del negocio,
+ * formateándolas de manera uniforme mediante el objeto estandarizado {@link ApiResponse}.
+ * 
+ * <p>Mapeos de códigos de error de negocio:</p>
+ * <ul>
+ *   <li><b>01:</b> Errores de validación de esquemas (HTTP 400 - BAD_REQUEST)</li>
+ *   <li><b>02:</b> Entidad no encontrada o duplicada (HTTP 404 - NOT_FOUND, HTTP 409 - CONFLICT)</li>
+ *   <li><b>03:</b> Saldo insuficiente para procesar la transacción (HTTP 422 - UNPROCESSABLE_ENTITY)</li>
+ *   <li><b>04:</b> Problemas con transacciones (OTP inválido, expirada, no encontrada) (HTTP 422, 410, 404)</li>
+ *   <li><b>05:</b> Límite de recarga excedido (Rate limiting - HTTP 429 - TOO_MANY_REQUESTS)</li>
+ *   <li><b>99:</b> Error interno no controlado (HTTP 500 - INTERNAL_SERVER_ERROR)</li>
+ * </ul>
+ */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {

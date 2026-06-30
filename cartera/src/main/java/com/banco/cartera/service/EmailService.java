@@ -6,6 +6,11 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
+/**
+ * Servicio encargado de gestionar el envío de notificaciones por correo electrónico.
+ * Se conecta al servidor SMTP configurado (por ejemplo, Mailtrap en entornos de pruebas)
+ * para despachar los códigos OTP de confirmación de pago.
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -13,6 +18,14 @@ public class EmailService {
 
     private final JavaMailSender mailSender;
 
+    /**
+     * Envía un correo electrónico al cliente con el código OTP de 6 dígitos requerido para autorizar un pago.
+     *
+     * @param destinatario Dirección de correo electrónico del cliente.
+     * @param nombres      Nombre completo del cliente para personalizar el saludo.
+     * @param token        Código numérico OTP de 6 dígitos autogenerado.
+     * @throws RuntimeException si ocurre una falla técnica o error de conexión al servidor de correo SMTP.
+     */
     public void enviarToken(String destinatario, String nombres, String token) {
         try {
             SimpleMailMessage message = new SimpleMailMessage();
